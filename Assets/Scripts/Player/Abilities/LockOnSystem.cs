@@ -10,12 +10,12 @@ public class LockOnSystem : PlayerAbility
 
     public LockOnSystem(Player player) : base(player)
     {
-        
+        lockOnLayerMask = player.lockOnLayer; 
     }
 
     public override void Init()
     {
-        
+
     }
 
     public override void FixedUpdate()
@@ -47,9 +47,9 @@ public class LockOnSystem : PlayerAbility
                     {
                         closest = hit.transform;
                     }
-            }
+                }
         
-            target = closest;
+                target = closest;
             }
         }
 

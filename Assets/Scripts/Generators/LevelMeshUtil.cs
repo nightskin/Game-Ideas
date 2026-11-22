@@ -9,17 +9,11 @@ public struct Triangle
     public static int SizeOf => sizeof(float) * 3 * 3;
 }
 
-public enum LevelStyle
+public enum ArtStyle
 {
     BLOCKY,
     CHUNKY,
     SMOOTH,
-}
-
-public enum LevelType
-{
-    DUNGEON,
-    TERRAIN,
 }
 
 class Room

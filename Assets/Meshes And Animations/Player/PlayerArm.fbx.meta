@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 3cc16ec32f70903419d8216c3afda888
+guid: 1a7cd478e0829a44eafc809a129ceadc
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -7,18 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Glove
-    second: {fileID: 2100000, guid: c1812035dda70e24d86ccc68ec8c853f, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: LowerSleeve
+      name: Bodymat
     second: {fileID: 2100000, guid: 1b955f68845a0ab47a8f789489a52e4e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: UpperSleeve
-    second: {fileID: 2100000, guid: ce832a7c931f2ec4d96fa944ffc8d53e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

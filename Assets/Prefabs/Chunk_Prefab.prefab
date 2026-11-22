@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: -6113562458817700002}
   m_Layer: 0
   m_Name: Chunk_Prefab
-  m_TagString: Untagged
+  m_TagString: Chunk
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
@@ -68,7 +68,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d96e7f28cedda2449b2c3dfbc4136e50, type: 2}
+  - {fileID: 2100000, guid: cbbbfaf330b84c5498685ea0f723bc5e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -126,13 +126,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18559b549382f3740a502e201245a26f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelMeshChunkGPU
-  type: 0
-  style: 1
   meshFilter: {fileID: 170429813977758164}
   renderer: {fileID: 3533105828348693676}
   collider: {fileID: 7236707900064891567}
   index: {x: 0, y: 0, z: 0}
   generator: {fileID: 0}
   grid: []
-  scale: 8
   marchingShader: {fileID: 7200000, guid: 9ab3fbb793f659a4588ff48582bd9c74, type: 3}

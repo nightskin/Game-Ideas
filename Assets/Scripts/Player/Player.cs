@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public class Player : MonoBehaviour
+public class Player : Character
 {
     [Header("Components")]
     public Transform cameraHolder;
@@ -11,6 +11,7 @@ public class Player : MonoBehaviour
     public Animator animator;
     public Transform armPivot;
     public Weapon weapon;
+    public LayerMask lockOnLayer;
     [HideInInspector] public List<PlayerAbility> abilities = new List<PlayerAbility>();
 
 
@@ -22,7 +23,7 @@ public class Player : MonoBehaviour
     [Min(2)] public float normalSpeed = 20;
     [Min(1)] public float crouchSpeed = 10;
     [HideInInspector ] public float targetSpeed = 0;
-    [HideInInspector] public float currentSpeed = 0;
+    public float currentSpeed = 0;
     
     bool crouching = false;
     bool jumping = false;
@@ -46,27 +47,18 @@ public class Player : MonoBehaviour
     [Header("Combat")]
     Vector2 atkVector;
     float atkAngle = 0;
-    float defAngle = 0;
-
-    public enum CombatState
-    {
-        IDLE,
-        ATK,
-        DEF,
-    }
-    public CombatState state = CombatState.IDLE;
 
     //Events
     void Start()
     {
         lookSpeed = Game.settings.aimSense;
         Cursor.lockState = CursorLockMode.Locked;
-        abilities.Add(new LockOnSystem(this));
+        abilities.Add(new WallMovement(this));
         abilities.Add(new Evasion(this));
 
-        foreach(PlayerAbility perk in abilities)
+        foreach(PlayerAbility ability in abilities)
         {
-            perk.Init();
+            ability.Init();
         }
     }
 
@@ -88,9 +80,9 @@ public class Player : MonoBehaviour
     void FixedUpdate()
     {
         
-        foreach(PlayerAbility perk in abilities)
+        foreach(PlayerAbility ability in abilities)
         {
-            perk.FixedUpdate();
+            ability.FixedUpdate();
         }
 
         currentSpeed = Mathf.Lerp(currentSpeed,targetSpeed, 10 * Time.fixedDeltaTime);

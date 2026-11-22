@@ -4,7 +4,7 @@ using UnityEngine;
 public class Evasion : PlayerAbility
 {
     bool isEvading = false;
-    float evadeSpeed = 100;
+    float evadeSpeed = 150;
     float maxKeyboardPressTime = 0.2f; 
     float keyboardPressTime = 0;
     float evadeTimer = 0;
@@ -38,24 +38,24 @@ public class Evasion : PlayerAbility
 
     public override void Update()
     {
-        if(owner.onGround)
-        {
-            Vector2 moveInput = Game.input.Player.Move.ReadValue<Vector2>();
+        if(!owner.onGround) return;
+         
+        Vector2 moveInput = Game.input.Player.Move.ReadValue<Vector2>();
 
-            if(EvadeKeyboardInput() && !isEvading)
+        if(EvadeKeyboardInput() && !isEvading)
             {
                 isEvading = true;
                 evadeInput = prevMoveInput;
                 dashDirection = (owner.transform.right * evadeInput.x + owner.transform.forward * evadeInput.y).normalized;
             }
-            else if(Game.input.Player.EvadeG.WasPerformedThisFrame() && !isEvading)
+        else if(Game.input.Player.EvadeG.WasPerformedThisFrame() && !isEvading)
             {
                 isEvading = true;
                 evadeInput = moveInput;
                 dashDirection = (owner.transform.right * evadeInput.x + owner.transform.forward * evadeInput.y).normalized;
             }
 
-            if(isEvading)
+        if(isEvading)
             {
                 if(evadeTimer < maxEvadeTime)
                 {
@@ -71,8 +71,7 @@ public class Evasion : PlayerAbility
                 }
             }
 
-            prevMoveInput = moveInput;
-        }
+        prevMoveInput = moveInput;
     }
     
 

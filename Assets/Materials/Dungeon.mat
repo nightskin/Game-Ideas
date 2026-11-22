@@ -47,7 +47,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _CeilingTexture:
         m_Texture: {fileID: 2800000, guid: 4ea2e80ecd642294599529aaab8d3de8, type: 3}
-        m_Scale: {x: 0.5, y: 0.5}
+        m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
         m_Texture: {fileID: 0}
@@ -67,7 +67,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _FloorTexture:
         m_Texture: {fileID: 2800000, guid: 4ea2e80ecd642294599529aaab8d3de8, type: 3}
-        m_Scale: {x: 0.5, y: 0.5}
+        m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Fog_7abc852360f14450bc6334a6378d3b77_Texture_2510007730_Texture2D:
         m_Texture: {fileID: 2800000, guid: edff215f7d0087f4c9e9991893b05773, type: 3}
