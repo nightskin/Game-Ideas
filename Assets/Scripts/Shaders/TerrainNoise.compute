@@ -10,7 +10,7 @@ RWStructuredBuffer<float> weights;
 int seed;
 float3 chunkSize;
 float3 chunkIndex;
-float caveNoiseScale;
+float noiseScale;
 float amplitude;
 float frequency;
 int octaves;
@@ -52,7 +52,6 @@ void GenerateTerrain (uint3 v : SV_DispatchThreadID)
 
     
     float minHeight = -pos.y + (groundPercent * maxHeight);
-    float terrain = minHeight + fnlGetNoise2D(noise, pos.x, pos.z) * amplitude;
-    float caves =  Remap(fnlGetNoise3D(noise,pos.x,pos.y,pos.z) * caveNoiseScale,-1,1,0,1);
-    weights[IndexFromCoord(v.x, v.y, v.z)] = terrain - caves;
+    float terrain = minHeight + fnlGetNoise3D(noise, pos.x * noiseScale, pos.y * noiseScale, pos.z * noiseScale) * amplitude;
+    weights[IndexFromCoord(v.x, v.y, v.z)] = terrain;
 }

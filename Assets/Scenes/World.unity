@@ -15,7 +15,7 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 0
-  m_FogColor: {r: 0, g: 0, b: 0, a: 1}
+  m_FogColor: {r: 0.6320754, g: 0.6320754, b: 0.6320754, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.1
   m_LinearFogStart: 0
@@ -708,7 +708,7 @@ GameObject:
   - component: {fileID: 195487381}
   - component: {fileID: 195487380}
   m_Layer: 0
-  m_Name: WorldGenerator
+  m_Name: World
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -726,25 +726,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec1d6acba0c8c8d49b6db62b3fbee326, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldGenerator
+  meshingShader: {fileID: 7200000, guid: 9ab3fbb793f659a4588ff48582bd9c74, type: 3}
   style: 2
   chunkPrefab: {fileID: 8437533224755788887, guid: 3a10429160f7e5a449bd8c8e7c107844, type: 3}
-  chunkMaterial: {fileID: 2100000, guid: cbbbfaf330b84c5498685ea0f723bc5e, type: 2}
   player: {fileID: 382634879}
-  seed: 
+  seed: poop
   chunkSize: {x: 32, y: 32, z: 32}
   isoLevel: 0.5
+  drawDistanceInChunks: 5
   noiseType: 0
   fractalType: 1
-  groundLevel: 0
-  maxHeight: 32
+  groundPercent: 0.1
+  maxHeight: 320
   octaves: 5
   frequency: 0.01
-  amplitude: 25
-  caveNoiseScale: 1
-  startNumberOfChunks: {x: 8, y: 8, z: 8}
-  DrawDistanceInChunks: 4
-  prevPlayerIndex: {x: 0, y: 0, z: 0}
-  currentPlayerIndex: {x: 0, y: 0, z: 0}
+  amplitude: 60
+  noiseScale: 0.2
 --- !u!4 &195487381
 Transform:
   m_ObjectHideFlags: 0
@@ -756,7 +753,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1151,6 +1148,11 @@ PrefabInstance:
 --- !u!4 &382634879 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7131891185582679114, guid: 0aad86df5de87e640b98890f58d46d1a, type: 3}
+  m_PrefabInstance: {fileID: 382634878}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &382634880 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1064017395656332106, guid: 0aad86df5de87e640b98890f58d46d1a, type: 3}
   m_PrefabInstance: {fileID: 382634878}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &409115757
@@ -2187,9 +2189,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df2b9578b31174f4283d9f70230a1819, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  world: {fileID: 195487380}
   reticle: {fileID: 0}
   pauseMenu: {fileID: 20448403}
-  player: {fileID: 0}
+  player: {fileID: 382634880}
   noise: {fileID: 1142742895}
 --- !u!114 &1142742895
 MonoBehaviour:
@@ -2204,7 +2207,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoiseGPU
   noiseShader: {fileID: 7200000, guid: c52ba4b6e25b0bb428dd4791a0f8771b, type: 3}
-  generator: {fileID: 0}
+  world: {fileID: 195487380}
 --- !u!1 &1169367595
 GameObject:
   m_ObjectHideFlags: 0
@@ -3915,7 +3918,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!114 &1901516809
 MonoBehaviour:

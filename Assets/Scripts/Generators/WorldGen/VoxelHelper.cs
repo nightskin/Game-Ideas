@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public static class VoxelHelper
-{    
+{
     public static int Index3DToIndex(Vector3Int index, Vector3Int chunkSize)
     {
         return (index.z * chunkSize.x * chunkSize.y) + (index.y * chunkSize.x) + index.x;

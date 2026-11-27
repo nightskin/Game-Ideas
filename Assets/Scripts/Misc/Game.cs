@@ -8,6 +8,7 @@ public class Game : MonoBehaviour
     public static Input input;
     public static GameSettings settings;
     
+    public World world;
     public Image reticle;
     public PauseMenu pauseMenu;
     public GameObject player;

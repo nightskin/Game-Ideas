@@ -4,7 +4,7 @@ using UnityEngine;
 public class Evasion : PlayerAbility
 {
     bool isEvading = false;
-    float evadeSpeed = 150;
+    float evadeSpeed = 50;
     float maxKeyboardPressTime = 0.2f; 
     float keyboardPressTime = 0;
     float evadeTimer = 0;

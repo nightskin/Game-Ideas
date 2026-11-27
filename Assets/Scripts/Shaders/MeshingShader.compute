@@ -147,7 +147,6 @@ void Main (uint3 id : SV_DispatchThreadID)
                 }
             }
         }
-
     }
     else
     {
@@ -211,9 +210,4 @@ void Main (uint3 id : SV_DispatchThreadID)
             triangles.Append(tri);
         }
     }
-
-    
-
-    
-
 }

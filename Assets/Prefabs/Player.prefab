@@ -168,9 +168,9 @@ MonoBehaviour:
     m_Bits: 128
   canMove: 1
   maxNumberOfJumps: 2
-  jumpHeight: 5
+  jumpHeight: 3
   velocity: {x: 0, y: 0, z: 0}
-  normalSpeed: 20
+  normalSpeed: 10
   crouchSpeed: 5
   targetSpeed: 0
   currentSpeed: 0
