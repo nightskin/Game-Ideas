@@ -731,7 +731,10 @@ MonoBehaviour:
   chunkPrefab: {fileID: 8437533224755788887, guid: 3a10429160f7e5a449bd8c8e7c107844, type: 3}
   player: {fileID: 382634879}
   seed: poop
-  chunkSize: {x: 32, y: 32, z: 32}
+  chunkSize:
+    x: 32
+    y: 32
+    z: 32
   isoLevel: 0.5
   drawDistanceInChunks: 5
   noiseType: 0
@@ -2206,6 +2209,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebfd27857ccac9a408ef11c6aea075a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoiseGPU
+  meshingShader: {fileID: 7200000, guid: 9ab3fbb793f659a4588ff48582bd9c74, type: 3}
   noiseShader: {fileID: 7200000, guid: c52ba4b6e25b0bb428dd4791a0f8771b, type: 3}
   world: {fileID: 195487380}
 --- !u!1 &1169367595

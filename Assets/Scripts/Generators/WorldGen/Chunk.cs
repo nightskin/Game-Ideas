@@ -5,8 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(MeshCollider))]
 public class Chunk : MonoBehaviour
 {
-    public void Draw(ChunkMesh chunkMesh)
+    public void Draw(Mesh mesh)
     {
-        GetComponent<MeshFilter>().mesh = GetComponent<MeshCollider>().sharedMesh = chunkMesh.mesh;
+        GetComponent<MeshFilter>().mesh = GetComponent<MeshCollider>().sharedMesh = mesh;
     }
 }

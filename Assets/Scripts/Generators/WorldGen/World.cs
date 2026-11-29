@@ -4,12 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Unity.Mathematics;
-using Unity.Jobs;
-using UnityEngine.Jobs;
 using Unity.Burst;
-using UnityEngine.InputSystem;
 
-[BurstCompile]
+
 public class World : MonoBehaviour
 {
     public ComputeShader meshingShader;
@@ -27,8 +24,8 @@ public class World : MonoBehaviour
     int3 prevPlayerIndex = int3.zero;
     int3 currentPlayerIndex = int3.zero;
 
-    Dictionary<int3,ChunkData> chunkData = new Dictionary<int3,ChunkData>();
-    Dictionary<int3,ChunkMesh> chunkMeshes = new Dictionary<int3,ChunkMesh>();
+    Dictionary<int3,float[]> chunkData = new Dictionary<int3,float[]>();
+    Dictionary<int3,Mesh> chunkMeshes = new Dictionary<int3,Mesh>();
     Dictionary<int3,Chunk> renderChunks = new Dictionary<int3, Chunk>();
     
     [Space]
@@ -55,14 +52,16 @@ public class World : MonoBehaviour
         foreach(int3 worldIndex in chunksToBeMade)
         {
             var newChunk = Instantiate(chunkPrefab,Vector3.zero, Quaternion.identity, transform).GetComponent<Chunk>();
-            
-            if(!chunkData.ContainsKey(worldIndex)) chunkData.Add(worldIndex, new ChunkData(worldIndex));
-            if(!chunkMeshes.ContainsKey(worldIndex)) chunkMeshes.Add(worldIndex, new ChunkMesh(chunkData[worldIndex], meshingShader));
-            
             newChunk.name = worldIndex.ToString();
+            renderChunks.Add(worldIndex,newChunk);
+            
+            if(!chunkData.ContainsKey(worldIndex)) chunkData.Add(worldIndex, Game.get.noise.GetData(worldIndex));
+            if(!chunkMeshes.ContainsKey(worldIndex)) chunkMeshes.Add(worldIndex, Game.get.noise.MakeMesh(chunkData[worldIndex], worldIndex));
+            
+
             newChunk.Draw(chunkMeshes[worldIndex]);
 
-            renderChunks.Add(worldIndex,newChunk);
+
         }
 
 
@@ -114,12 +113,10 @@ public class World : MonoBehaviour
         foreach(int3 index in renderChunks.Keys)
         {
             int3 newPosition = index + currentPlayerIndex;
-            if(!chunkData.ContainsKey(newPosition)) chunkData.Add(newPosition, new ChunkData(newPosition));
-            if(!chunkMeshes.ContainsKey(newPosition)) chunkMeshes.Add(newPosition, new ChunkMesh(chunkData[newPosition], meshingShader));
+            if(!chunkData.ContainsKey(newPosition)) chunkData.Add(newPosition, Game.get.noise.GetData(newPosition));
+            if(!chunkMeshes.ContainsKey(newPosition)) chunkMeshes.Add(newPosition, Game.get.noise.MakeMesh(chunkData[newPosition], newPosition));
             renderChunks[index].name = newPosition.ToString();
             renderChunks[index].Draw(chunkMeshes[newPosition]);
         }
     }
-    
-
 }
