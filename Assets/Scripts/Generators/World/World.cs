@@ -1,26 +1,18 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Unity.Mathematics;
-using Unity.Burst;
 
 
 public class World : MonoBehaviour
 {
-    public ComputeShader meshingShader;
-
     [Header("General Settings")]
-    public ArtStyle style = ArtStyle.CHUNKY;
     [SerializeField] GameObject chunkPrefab;
-    public Transform player;
-    public string seed = string.Empty;
-    [HideInInspector] public int3 chunkSize = new int3(32,32,32);
-    public float isoLevel = 0.5f;
+    [SerializeField] Transform player;
+    [SerializeField] int drawDistanceInChunks = 5;
 
 
-    public int drawDistanceInChunks = 5;
     int3 prevPlayerIndex = int3.zero;
     int3 currentPlayerIndex = int3.zero;
 
@@ -29,45 +21,34 @@ public class World : MonoBehaviour
     Dictionary<int3,Chunk> renderChunks = new Dictionary<int3, Chunk>();
     
     [Space]
-    [Header("TERRAIN SETTINGS")]
-    public NoiseType noiseType;
-    public FractalType fractalType;
-    [Range(0,1)] public float groundPercent = 0;
-    public float maxHeight = 100;
-    public int octaves = 5;
-    public float frequency = 0.01f;
-    public float amplitude = 50;
-    public float noiseScale = 1;
+    [Header("SETTINGS")]
+    [SerializeField] WorldSettings worldSettings;
+    [SerializeField] MeshSettings meshSettings;
 
     void Start()
     {
-        if (seed == string.Empty)
+        if (worldSettings.seed == string.Empty)
         {
-            seed = DateTime.Now.ToString();
+            worldSettings.seed = DateTime.Now.ToString();
         }
 
         //Create Initial Chunks
         List<int3> chunksToBeMade = GetChunksAroundPlayer();
 
-        foreach(int3 worldIndex in chunksToBeMade)
+        foreach(int3 index in chunksToBeMade)
         {
             var newChunk = Instantiate(chunkPrefab,Vector3.zero, Quaternion.identity, transform).GetComponent<Chunk>();
-            newChunk.name = worldIndex.ToString();
-            renderChunks.Add(worldIndex,newChunk);
-            
-            if(!chunkData.ContainsKey(worldIndex)) chunkData.Add(worldIndex, Game.get.noise.GetData(worldIndex));
-            if(!chunkMeshes.ContainsKey(worldIndex)) chunkMeshes.Add(worldIndex, Game.get.noise.MakeMesh(chunkData[worldIndex], worldIndex));
-            
-
-            newChunk.Draw(chunkMeshes[worldIndex]);
-
-
+            newChunk.name = index.ToString();
+            renderChunks.Add(index,newChunk);
+            if(!chunkData.ContainsKey(index)) chunkData.Add(index, Game.get.noise.GetWorldData(index, worldSettings));
+            if(!chunkMeshes.ContainsKey(index)) chunkMeshes.Add(index, Game.get.noise.MakeMesh(chunkData[index],meshSettings,index, worldSettings.chunkSize));
+            newChunk.Draw(chunkMeshes[index]);
         }
 
 
         //Place Player
         if(!player) player = GameObject.Find("Player").transform;
-        Ray ray = new Ray(new Vector3(0,maxHeight,0), Vector3.down);
+        Ray ray = new Ray(new Vector3(0,worldSettings.maxHeight,0), Vector3.down);
         if(Physics.Raycast(ray, out RaycastHit hit))
         {
             player.position = hit.point;
@@ -87,7 +68,7 @@ public class World : MonoBehaviour
 
     int3 GetPlayerIndex()
     {
-        return new int3(Mathf.RoundToInt(player.transform.position.x/chunkSize.x), Mathf.RoundToInt(player.transform.position.y/chunkSize.y), Mathf.RoundToInt(player.transform.position.z/chunkSize.z));
+        return new int3(Mathf.RoundToInt(player.transform.position.x/worldSettings.chunkSize.x), Mathf.RoundToInt(player.transform.position.y/worldSettings.chunkSize.y), Mathf.RoundToInt(player.transform.position.z/worldSettings.chunkSize.z));
     }
     
     List<int3> GetChunksAroundPlayer()
@@ -96,7 +77,7 @@ public class World : MonoBehaviour
         
         for(int x = -drawDistanceInChunks; x <= drawDistanceInChunks; x++)
         {
-            for(int y = -1; y <= 1; y++)
+            for(int y = -drawDistanceInChunks; y <= drawDistanceInChunks; y++)
             {
                 for(int z = -drawDistanceInChunks; z <= drawDistanceInChunks; z++)
                 {
@@ -113,8 +94,8 @@ public class World : MonoBehaviour
         foreach(int3 index in renderChunks.Keys)
         {
             int3 newPosition = index + currentPlayerIndex;
-            if(!chunkData.ContainsKey(newPosition)) chunkData.Add(newPosition, Game.get.noise.GetData(newPosition));
-            if(!chunkMeshes.ContainsKey(newPosition)) chunkMeshes.Add(newPosition, Game.get.noise.MakeMesh(chunkData[newPosition], newPosition));
+            if(!chunkData.ContainsKey(newPosition)) chunkData.Add(newPosition, Game.get.noise.GetWorldData(newPosition,worldSettings));
+            if(!chunkMeshes.ContainsKey(newPosition)) chunkMeshes.Add(newPosition, Game.get.noise.MakeMesh(chunkData[newPosition], meshSettings,newPosition,worldSettings.chunkSize));
             renderChunks[index].name = newPosition.ToString();
             renderChunks[index].Draw(chunkMeshes[newPosition]);
         }

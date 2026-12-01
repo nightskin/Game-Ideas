@@ -1,6 +1,14 @@
 using System.Linq;
 using UnityEngine;
+using Unity.Mathematics;
+using System.Threading.Tasks;
 
+public enum ArtStyle
+{
+    BLOCKY,
+    CHUNKY,
+    SMOOTH,
+}
 public enum NoiseType
 {
     NOISE_OPENSIMPLEX2,
@@ -23,25 +31,24 @@ public class NoiseGPU : MonoBehaviour
 {
     public ComputeShader meshingShader;
     public ComputeShader noiseShader;
-    public World world;
 
-    public Mesh MakeMesh(float[] data, Vector3Int index ,bool insideOut = false)
+    public Mesh MakeMesh(float[] data, MeshSettings settings, int3 indexOffset, int3 meshSize)
     {
-        ComputeBuffer weightsBuffer = new ComputeBuffer(Game.get.world.chunkSize.x * Game.get.world.chunkSize.y * Game.get.world.chunkSize.z, sizeof(float));
-        ComputeBuffer trianglesBuffer = new ComputeBuffer(5 * Game.get.world.chunkSize.x * Game.get.world.chunkSize.y * Game.get.world.chunkSize.z, Triangle.SizeOf, ComputeBufferType.Append);
-        if(Game.get.world.style == ArtStyle.BLOCKY) trianglesBuffer = new ComputeBuffer(12 * Game.get.world.chunkSize.x * Game.get.world.chunkSize.y * Game.get.world.chunkSize.z, Triangle.SizeOf, ComputeBufferType.Append);
+        ComputeBuffer weightsBuffer = new ComputeBuffer(meshSize.x * meshSize.y * meshSize.z, sizeof(float));
+        ComputeBuffer trianglesBuffer = new ComputeBuffer(5 * meshSize.x * meshSize.y * meshSize.z, Triangle.SizeOf, ComputeBufferType.Append);
+        if(settings.artStyle == ArtStyle.BLOCKY) trianglesBuffer = new ComputeBuffer(12 * meshSize.x * meshSize.y * meshSize.z, Triangle.SizeOf, ComputeBufferType.Append);
         ComputeBuffer triangleCountBuffer = new ComputeBuffer(1, sizeof(int), ComputeBufferType.Raw);
 
         meshingShader.SetBuffer(0,"triangles", trianglesBuffer);
         meshingShader.SetBuffer(0, "weights", weightsBuffer);
-        int[] chunkSize = {Game.get.world.chunkSize.x, Game.get.world.chunkSize.y, Game.get.world.chunkSize.z};
-        meshingShader.SetInts("chunkSize", chunkSize);
-        meshingShader.SetFloat("isoLevel", Game.get.world.isoLevel);
-        meshingShader.SetInt("style", (int)Game.get.world.style);
+        int[] sizeChunk = {meshSize.x, meshSize.y, meshSize.z};
+        meshingShader.SetInts("chunkSize", sizeChunk);
+        meshingShader.SetFloat("isoLevel", settings.isoLevel);
+        meshingShader.SetInt("style", (int)settings.artStyle);
         weightsBuffer.SetData(data);
         trianglesBuffer.SetCounterValue(0);
 
-        meshingShader.Dispatch(0, Game.get.world.chunkSize.x / 8, Game.get.world.chunkSize.y / 8, Game.get.world.chunkSize.z / 8);
+        meshingShader.Dispatch(0, meshSize.x / 8, meshSize.y / 8, meshSize.z / 8);
         int[] triCount = {0};
         ComputeBuffer.CopyCount(trianglesBuffer, triangleCountBuffer, 0);
         triangleCountBuffer.GetData(triCount);
@@ -53,9 +60,9 @@ public class NoiseGPU : MonoBehaviour
         Vector3[] vertices = new Vector3[triangles.Length * 3];
         int[] indices = new int[triangles.Length * 3];
         Vector2[] uvs = new Vector2[vertices.Length];
-        Vector3 offset = new Vector3(index.x * (Game.get.world.chunkSize.x-1), index.y * (Game.get.world.chunkSize.y-1), index.z *  (Game.get.world.chunkSize.z-1));
+        Vector3 offset = new Vector3(indexOffset.x * (meshSize.x-1), indexOffset.y * (meshSize.y-1), indexOffset.z *  (meshSize.z-1));
 
-        if(insideOut)
+        if(settings.insideOut)
         {
             for (int i = 0; i < triangles.Length; i++) 
             {
@@ -91,7 +98,6 @@ public class NoiseGPU : MonoBehaviour
         }
 
         Mesh mesh = new Mesh();
-        //mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.vertices = vertices;
         mesh.triangles = indices;
         mesh.uv = uvs.ToArray();
@@ -105,7 +111,7 @@ public class NoiseGPU : MonoBehaviour
         return mesh;
     }
 
-    public float[] GetData(Vector3Int index)
+    public float[] GetWorldData(int3 index, WorldSettings world)
     {
         ComputeBuffer weightsBuffer = new ComputeBuffer(world.chunkSize.x * world.chunkSize.y * world.chunkSize.z, sizeof(float));
         float[] weights = new float[world.chunkSize.x * world.chunkSize.y * world.chunkSize.z];
