@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Bodymat
-    second: {fileID: 2100000, guid: 1b955f68845a0ab47a8f789489a52e4e, type: 2}
+    second: {fileID: 2100000, guid: b18cb92b7fa395c4b8456dfc171cfa7f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -4,19 +4,20 @@ using UnityEngine.UI;
 
 public class Game : MonoBehaviour
 {
-    public static Game get;
     public static Input input;
     public static GameSettings settings;
+    public static NoiseGPU noise;
+    public static World world;
     
-    public World world;
     public Image reticle;
     public PauseMenu pauseMenu;
     public GameObject player;
-    public NoiseGPU noise;
+
     
     void Awake()
     {
-        get = this;
+        world = GameObject.Find("World").GetComponent<World>();
+        noise = GetComponent<NoiseGPU>();
         settings = new GameSettings();
         input = new Input();
         input.Enable();

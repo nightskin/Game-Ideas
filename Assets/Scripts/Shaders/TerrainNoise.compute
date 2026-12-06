@@ -3,14 +3,13 @@
 
 #include "FastNoiseLite.hlsl"
 
-static const uint numthreads = 8;
 
 RWStructuredBuffer<float> weights;
 
 int seed;
 float3 chunkSize;
 float3 chunkIndex;
-float noiseScale;
+float3 noiseScale;
 float amplitude;
 float frequency;
 int octaves;
@@ -30,7 +29,7 @@ int IndexFromCoord(int x, int y, int z)
     return (z * chunkSize.x * chunkSize.y) + (y * chunkSize.x) + x;
 }
 
-[numthreads(numthreads,numthreads,numthreads)]
+[numthreads(8,8,8)]
 void GenerateTerrain (uint3 v : SV_DispatchThreadID)
 {
     fnl_state noise = fnlCreateState(seed);
@@ -52,6 +51,6 @@ void GenerateTerrain (uint3 v : SV_DispatchThreadID)
 
     
     float minHeight = -pos.y + (groundPercent * maxHeight);
-    float terrain = minHeight + fnlGetNoise3D(noise, pos.x * noiseScale, pos.y * noiseScale, pos.z * noiseScale) * amplitude;
+    float terrain = minHeight + fnlGetNoise3D(noise, pos.x * noiseScale.x, pos.y * noiseScale.y, pos.z * noiseScale.z) * amplitude;
     weights[IndexFromCoord(v.x, v.y, v.z)] = terrain;
 }
