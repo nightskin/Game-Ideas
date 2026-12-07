@@ -1050,15 +1050,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7131891185582679114, guid: 0aad86df5de87e640b98890f58d46d1a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 18.34
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7131891185582679114, guid: 0aad86df5de87e640b98890f58d46d1a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 30.27
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7131891185582679114, guid: 0aad86df5de87e640b98890f58d46d1a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 15.04
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7131891185582679114, guid: 0aad86df5de87e640b98890f58d46d1a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2222,7 +2222,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoiseGPU
   meshingShader: {fileID: 7200000, guid: 9ab3fbb793f659a4588ff48582bd9c74, type: 3}
   terrainNoiseShader: {fileID: 7200000, guid: c52ba4b6e25b0bb428dd4791a0f8771b, type: 3}
-  roomNoiseShader: {fileID: 7200000, guid: 2dd85c67f5349f84282c41846cfdc436, type: 3}
 --- !u!1 &1169367595
 GameObject:
   m_ObjectHideFlags: 0

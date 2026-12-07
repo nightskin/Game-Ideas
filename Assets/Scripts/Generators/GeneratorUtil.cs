@@ -63,6 +63,7 @@ public struct MeshData
     public Vector2[] uvs; 
 }
 
+[System.Serializable]
 public struct ChunkData
 {
     public float[] weights;

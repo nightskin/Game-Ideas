@@ -31,8 +31,6 @@ public class NoiseGPU : MonoBehaviour
     public ComputeShader meshingShader;
     public ComputeShader terrainNoiseShader;
 
-    public ComputeShader roomNoiseShader;
-
     const int threadsX = 8;
     const int threadsY = 8;
     const int threadsZ = 8;
@@ -118,39 +116,7 @@ public class NoiseGPU : MonoBehaviour
         return mesh;
     }
 
-    public ChunkData GetCaveData(CaveSettings settings)
-    {
-        ComputeBuffer weightsBuffer = new ComputeBuffer(settings.chunkSize.x * settings.chunkSize.y * settings.chunkSize.z, sizeof(float));
-        float[] weights = new float[settings.chunkSize.x * settings.chunkSize.y * settings.chunkSize.z];
-        roomNoiseShader.SetBuffer(0, "weights", weightsBuffer);
-        roomNoiseShader.SetInt("fractalType",(int)settings.fractalType);
-        roomNoiseShader.SetInt("noiseType",(int)settings.noiseType);
-        roomNoiseShader.SetInt("seed",settings.seed.GetHashCode());
 
-        float[] chunkSize = new float[3];
-        chunkSize[0] = settings.chunkSize.x;
-        chunkSize[1] = settings.chunkSize.y;
-        chunkSize[2] = settings.chunkSize.z;
-        roomNoiseShader.SetFloats("chunkSize",chunkSize);
-
-
-        roomNoiseShader.SetFloat("noiseScale",settings.noiseScale);
-        roomNoiseShader.SetFloat("squash", settings.squash);
-        roomNoiseShader.SetFloat("frequency", settings.frequency);
-        roomNoiseShader.SetInt("octaves", settings.octaves);
-
-
-
-        roomNoiseShader.Dispatch(0, settings.chunkSize.x / threadsX, settings.chunkSize.y / threadsY, settings.chunkSize.z / threadsZ);
-        weightsBuffer.GetData(weights);
-        weightsBuffer.Release();
-
-        ChunkData data = new ChunkData();
-        data.weights = weights;
-        
-
-        return data;
-    }
 
     public ChunkData GetTerrainData(int3 index, WorldSettings settings)
     {
