@@ -1602,7 +1602,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::World
   chunkPrefab: {fileID: 8437533224755788887, guid: 3a10429160f7e5a449bd8c8e7c107844, type: 3}
   player: {fileID: 382634884}
-  drawDistanceInChunks: 10
+  drawDistanceInChunks: 20
   worldSettings:
     seed: poop
     noiseType: 1

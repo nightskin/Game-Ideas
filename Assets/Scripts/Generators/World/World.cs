@@ -52,6 +52,18 @@ public class World : MonoBehaviour
         }
     }
 
+    void OnValidate()
+    {
+        if(renderChunks.Count > 0)
+        {
+            foreach(int2 index in renderChunks.Keys)
+            {
+                renderChunks[index].meshSettings = meshSettings;
+                renderChunks[index].Draw(chunkData[index]);
+            }
+        }
+    }
+
     void FixedUpdate()
     {
         prevPlayerIndex = currentPlayerIndex;
@@ -119,7 +131,7 @@ public class World : MonoBehaviour
     {
         List<int2> chunksToAdd = GetChunksAroundPlayer();
         List<int2> chunksToReplace = GetChunksTooFarAway();
-        Debug.Log("Chunks To Replace: " + chunksToReplace.Count + " Chunks To Add: " + chunksToAdd.Count);
+        //Debug.Log("Chunks To Replace: " + chunksToReplace.Count + " Chunks To Add: " + chunksToAdd.Count);
     
 
         for(int i = 0; i < chunksToReplace.Count; i++)
