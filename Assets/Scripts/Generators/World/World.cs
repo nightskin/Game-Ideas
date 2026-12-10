@@ -14,38 +14,38 @@ public class World : MonoBehaviour
     [SerializeField] int drawDistanceInChunks = 5;
 
 
-    int2 prevPlayerIndex = int2.zero;
-    int2 currentPlayerIndex = int2.zero;
+    Vector2Int prevPlayerIndex = Vector2Int.zero;
+    Vector2Int currentPlayerIndex = Vector2Int.zero;
 
-    Dictionary<int2,ChunkData> chunkData = new Dictionary<int2, ChunkData>();
-    Dictionary<int2,Chunk> renderChunks = new Dictionary<int2, Chunk>();
+    [NonSerialized] public Dictionary<Vector2Int,ChunkData> chunkData = new Dictionary<Vector2Int, ChunkData>();
+    [NonSerialized] public Dictionary<Vector2Int,Chunk> renderChunks = new Dictionary<Vector2Int, Chunk>();
     
     [Space]
     [Header("SETTINGS")]
-    [SerializeField] public WorldSettings worldSettings;
+    [SerializeField] public WorldSettings settings;
     [SerializeField] public  MeshSettings meshSettings;
 
     void Start()
     {
-        if (worldSettings.seed == string.Empty)
+        if (settings.seed == string.Empty)
         {
-            worldSettings.seed = DateTime.Now.ToString();
+            settings.seed = DateTime.Now.ToString();
         }
 
         int initAmount = (drawDistanceInChunks * 2 + 1) * (drawDistanceInChunks * 2 + 1) * (drawDistanceInChunks * 2 + 1);
         
 
         //Create Initial Chunks
-        List<int2> chunksToBeMade = GetChunksAroundPlayer();
+        List<Vector2Int> chunksToBeMade = GetChunksAroundPlayer();
 
-        foreach(int2 index in chunksToBeMade)
+        foreach(Vector2Int index in chunksToBeMade)
         {
             AddChunk(index);
         }
 
         //Place Player
         if(!player) player = GameObject.Find("Player").transform;
-        Ray ray = new Ray(new Vector3(0,worldSettings.maxHeight,0), Vector3.down);
+        Ray ray = new Ray(new Vector3(0,settings.maxHeight,0), Vector3.down);
         if(Physics.Raycast(ray, out RaycastHit hit))
         {
             player.position = hit.point;
@@ -58,7 +58,7 @@ public class World : MonoBehaviour
         {
             foreach(int2 index in renderChunks.Keys)
             {
-                renderChunks[index].meshSettings = meshSettings;
+                renderChunks[index].world = this;
                 renderChunks[index].Draw(chunkData[index]);
             }
         }
@@ -77,49 +77,51 @@ public class World : MonoBehaviour
 
     int2 GetPlayerIndex()
     {
-        return new int2(Mathf.RoundToInt(player.transform.position.x/worldSettings.chunkSize.x), Mathf.RoundToInt(player.transform.position.z/worldSettings.chunkSize.z));
+        return new int2(Mathf.RoundToInt(player.transform.position.x/settings.chunkSize.x), Mathf.RoundToInt(player.transform.position.z/settings.chunkSize.z));
     }
     
-    List<int2> GetChunksAroundPlayer()
+    List<Vector2Int> GetChunksAroundPlayer()
     {
-        List<int2> indices = new List<int2>();
+        List<Vector2Int> indices = new List<Vector2Int>();
         
         for(int x = -drawDistanceInChunks; x <= drawDistanceInChunks; x++)
         {
             for(int z = -drawDistanceInChunks; z <= drawDistanceInChunks; z++)
             {
-                indices.Add(currentPlayerIndex + new int2(x,z));
+                indices.Add(currentPlayerIndex + new Vector2Int(x,z));
             }
         }
 
-        return indices.Where(pos => renderChunks.ContainsKey(pos) == false && math.distance(pos, currentPlayerIndex) <= drawDistanceInChunks).OrderBy(pos => math.distance(pos,currentPlayerIndex)).ToList();
+        return indices.Where(pos => renderChunks.ContainsKey(pos) == false && Vector2Int.Distance(pos, currentPlayerIndex) <= drawDistanceInChunks).OrderBy(pos => Vector2Int.Distance(pos,currentPlayerIndex)).ToList();
     }
     
-    List<int2> GetChunksTooFarAway()
+    List<Vector2Int> GetChunksTooFarAway()
     {
-        List<int2> indices = renderChunks.Keys.ToList();
-        return indices.Where(pos => math.distance(currentPlayerIndex, pos) > drawDistanceInChunks).ToList();
+        List<Vector2Int> indices = renderChunks.Keys.ToList();
+        return indices.Where(pos => Vector2Int.Distance(currentPlayerIndex, pos) > drawDistanceInChunks).ToList();
     }
 
-    void AddChunk(int2 index)
+    void AddChunk(Vector2Int index)
     {
         var newChunk = Instantiate(chunkPrefab,Vector3.zero, Quaternion.identity, transform).GetComponent<Chunk>();
+        newChunk.transform.position = new Vector3(index.x * (settings.chunkSize.x-1), 0, index.y * (settings.chunkSize.z-1));
         newChunk.name = index.ToString();
-        newChunk.index = index;
-        newChunk.meshSettings = meshSettings;
+        newChunk.worldIndex = index;
+        newChunk.world = this;
 
         renderChunks.TryAdd(index,newChunk);
-        chunkData.TryAdd(index, Game.noise.GetTerrainData(new int3(index.x, 0, index.y),worldSettings));
+        chunkData.TryAdd(index, Game.noise.GetTerrainData(new int3(index.x, 0, index.y),settings));
         newChunk.Draw(chunkData[index]);
     }
     
-    void ReLoadChunk(int2 oldIndex, int2 newIndex)
+    void ReLoadChunk(Vector2Int oldIndex, Vector2Int newIndex)
     {
         if(renderChunks.ContainsKey(oldIndex))
         {
             renderChunks[oldIndex].name = newIndex.ToString();
-            renderChunks[oldIndex].index = newIndex;
-            chunkData.TryAdd(newIndex, Game.noise.GetTerrainData(new int3(newIndex.x, 0, newIndex.y),worldSettings));
+            renderChunks[oldIndex].worldIndex = newIndex;
+            renderChunks[oldIndex].transform.position = new Vector3(newIndex.x * (settings.chunkSize.x-1), 0, newIndex.y * (settings.chunkSize.z-1));
+            chunkData.TryAdd(newIndex, Game.noise.GetTerrainData(new int3(newIndex.x, 0, newIndex.y),settings));
             renderChunks[oldIndex].Draw(chunkData[newIndex]);
 
             renderChunks.TryAdd(newIndex, renderChunks[oldIndex]);
@@ -129,10 +131,8 @@ public class World : MonoBehaviour
     
     IEnumerator UpdateWorld()
     {
-        List<int2> chunksToAdd = GetChunksAroundPlayer();
-        List<int2> chunksToReplace = GetChunksTooFarAway();
-        //Debug.Log("Chunks To Replace: " + chunksToReplace.Count + " Chunks To Add: " + chunksToAdd.Count);
-    
+        List<Vector2Int> chunksToAdd = GetChunksAroundPlayer();
+        List<Vector2Int> chunksToReplace = GetChunksTooFarAway();
 
         for(int i = 0; i < chunksToReplace.Count; i++)
         {
@@ -140,7 +140,6 @@ public class World : MonoBehaviour
             yield return null;
         }
     }
-
 }
 
 

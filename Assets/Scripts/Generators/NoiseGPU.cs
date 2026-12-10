@@ -35,26 +35,23 @@ public class NoiseGPU : MonoBehaviour
     const int threadsY = 8;
     const int threadsZ = 8;
 
-    public MeshData MakeMesh(ChunkData data, MeshSettings settings, int3 indexOffset, int3 meshSize)
+    public MeshData MakeMesh(ChunkData data, MeshSettings meshSettings, WorldSettings worldSettings)
     {
-        ComputeBuffer weightsBuffer = new ComputeBuffer(meshSize.x * meshSize.y * meshSize.z, sizeof(float));
-        ComputeBuffer trianglesBuffer = new ComputeBuffer(5 * meshSize.x * meshSize.y * meshSize.z, Triangle.SizeOf, ComputeBufferType.Append);
-        if(settings.artStyle == ArtStyle.BLOCKY) trianglesBuffer = new ComputeBuffer(12 * meshSize.x * meshSize.y * meshSize.z, Triangle.SizeOf, ComputeBufferType.Append);
+        int kernel = meshingShader.FindKernel("March");
+        ComputeBuffer weightsBuffer = new ComputeBuffer(worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z, sizeof(float));
+        ComputeBuffer trianglesBuffer = new ComputeBuffer(5 * worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z, Triangle.SizeOf, ComputeBufferType.Append);
+        if(meshSettings.artStyle == ArtStyle.BLOCKY) trianglesBuffer = new ComputeBuffer(12 * worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z, Triangle.SizeOf, ComputeBufferType.Append);
         ComputeBuffer triangleCountBuffer = new ComputeBuffer(1, sizeof(int), ComputeBufferType.Raw);
 
-        meshingShader.SetBuffer(0,"triangles", trianglesBuffer);
-        meshingShader.SetBuffer(0, "weights", weightsBuffer);
-        int[] sizeChunk = new int[3];
-        sizeChunk[0] = meshSize.x;
-        sizeChunk[1] = meshSize.y;
-        sizeChunk[2] = meshSize.z;
-        meshingShader.SetInts("chunkSize", sizeChunk);
-        meshingShader.SetFloat("isoLevel", settings.isoLevel);
-        meshingShader.SetInt("style", (int)settings.artStyle);
+        meshingShader.SetBuffer(kernel,"triangles", trianglesBuffer);
+        meshingShader.SetBuffer(kernel, "weights", weightsBuffer);
+        meshingShader.SetInts("chunkSize", worldSettings.chunkSize.x, worldSettings.chunkSize.y, worldSettings.chunkSize.z);
+        meshingShader.SetFloat("isoLevel", meshSettings.isoLevel);
+        meshingShader.SetInt("style", (int)meshSettings.artStyle);
         weightsBuffer.SetData(data.weights);
         trianglesBuffer.SetCounterValue(0);
 
-        meshingShader.Dispatch(0, meshSize.x / threadsX, meshSize.y / threadsY, meshSize.z / threadsZ);
+        meshingShader.Dispatch(kernel, worldSettings.chunkSize.x / threadsX, worldSettings.chunkSize.y / threadsY, worldSettings.chunkSize.z / threadsZ);
         int[] triCount = {0};
         ComputeBuffer.CopyCount(trianglesBuffer, triangleCountBuffer, 0);
         triangleCountBuffer.GetData(triCount);
@@ -66,9 +63,9 @@ public class NoiseGPU : MonoBehaviour
         Vector3[] vertices = new Vector3[triangles.Length * 3];
         int[] indices = new int[triangles.Length * 3];
         Vector2[] uvs = new Vector2[vertices.Length];
-        Vector3 offset = new Vector3(indexOffset.x * (meshSize.x-1), indexOffset.y * (meshSize.y-1), indexOffset.z *  (meshSize.z-1));
+        Vector3 offset = Vector3.zero;
 
-        if(settings.insideOut)
+        if(meshSettings.insideOut)
         {
             for (int i = 0; i < triangles.Length; i++) 
             {
@@ -116,41 +113,33 @@ public class NoiseGPU : MonoBehaviour
         return mesh;
     }
 
-
-
-    public ChunkData GetTerrainData(int3 index, WorldSettings settings)
+    public void EditWeights(Vector3 point, WorldSettings worldSettings, float radius = 2, bool add = false)
     {
-        ComputeBuffer weightsBuffer = new ComputeBuffer(settings.chunkSize.x * settings.chunkSize.y * settings.chunkSize.z, sizeof(float));
-        float[] weights = new float[settings.chunkSize.x * settings.chunkSize.y * settings.chunkSize.z];
+        
+    }
+
+    public ChunkData GetTerrainData(int3 index, WorldSettings worldSettings)
+    {
+        ComputeBuffer weightsBuffer = new ComputeBuffer(worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z, sizeof(float));
+        float[] weights = new float[worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z];
         terrainNoiseShader.SetBuffer(0, "weights", weightsBuffer);
-        terrainNoiseShader.SetInt("fractalType",(int)settings.fractalType);
-        terrainNoiseShader.SetInt("noiseType",(int)settings.noiseType);
-        terrainNoiseShader.SetInt("seed",settings.seed.GetHashCode());
+        terrainNoiseShader.SetInt("fractalType",(int)worldSettings.fractalType);
+        terrainNoiseShader.SetInt("noiseType",(int)worldSettings.noiseType);
+        terrainNoiseShader.SetInt("seed",worldSettings.seed.GetHashCode());
 
-        float[] csize = new float[3];
-        csize[0] = settings.chunkSize.x;
-        csize[1] = settings.chunkSize.y;
-        csize[2] = settings.chunkSize.z;
-        terrainNoiseShader.SetFloats("chunkSize",csize);
+        
+        terrainNoiseShader.SetFloats("chunkSize",(float)worldSettings.chunkSize.x, (float)worldSettings.chunkSize.y, (float)worldSettings.chunkSize.z);
+        terrainNoiseShader.SetFloats("noiseScale",worldSettings.noiseScale.x, worldSettings.noiseScale.y, worldSettings.noiseScale.z);
 
-        float[] noiseScale = new float[3];
-        noiseScale[0] = settings.noiseScale.x;
-        noiseScale[1] = settings.noiseScale.y;
-        noiseScale[2] = settings.noiseScale.z;
-        terrainNoiseShader.SetFloats("noiseScale",noiseScale);
-        terrainNoiseShader.SetFloat("amplitude", settings.amplitude);
-        terrainNoiseShader.SetFloat("frequency", settings.frequency);
-        terrainNoiseShader.SetInt("octaves", settings.octaves);
-        terrainNoiseShader.SetFloat("groundPercent", settings.groundPercent);
-        terrainNoiseShader.SetFloat("maxHeight", settings.maxHeight);
+        terrainNoiseShader.SetFloat("amplitude", worldSettings.amplitude);
+        terrainNoiseShader.SetFloat("frequency", worldSettings.frequency);
+        terrainNoiseShader.SetInt("octaves", worldSettings.octaves);
+        terrainNoiseShader.SetFloat("groundPercent", worldSettings.groundPercent);
+        terrainNoiseShader.SetFloat("maxHeight", worldSettings.maxHeight);
 
-        float[] chunkIndex = new float[3];
-        chunkIndex[0] = index.x;
-        chunkIndex[1] = index.y;
-        chunkIndex[2] = index.z;
-        terrainNoiseShader.SetFloats("chunkIndex", chunkIndex);
+        terrainNoiseShader.SetFloats("chunkIndex", (float)index.x, (float)index.y, (float)index.z);
 
-        terrainNoiseShader.Dispatch(0, settings.chunkSize.x / threadsX, settings.chunkSize.y / threadsY, settings.chunkSize.z / threadsZ);
+        terrainNoiseShader.Dispatch(0, worldSettings.chunkSize.x / threadsX, worldSettings.chunkSize.y / threadsY, worldSettings.chunkSize.z / threadsZ);
         weightsBuffer.GetData(weights);
         weightsBuffer.Release();
 

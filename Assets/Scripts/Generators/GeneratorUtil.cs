@@ -35,21 +35,6 @@ public class MeshSettings
     public bool insideOut = false;
 }
 
-
-[System.Serializable]
-public class CaveSettings
-{
-    public string seed = string.Empty;
-    public NoiseType noiseType = NoiseType.NOISE_OPENSIMPLEX2;
-    public FractalType fractalType = FractalType.FBM;
-    public int3 chunkSize = new int3(32,32,32);
-    public float frequency = .001f;
-    public float squash = 1;
-    public float noiseScale = 1;
-    public int octaves = 5;
-}
-
-
 public struct MeshData
 {
     public MeshData(Vector3[] verts, int[] indices, Vector2[] uv)

@@ -2,12 +2,12 @@ using UnityEngine;
 
 public static class VoxelHelper
 {
-    public static int Index3DToIndex(Vector3Int index, Vector3Int chunkSize)
+    public static int IndexFromCoordinate(Vector3Int index, Vector3Int chunkSize)
     {
         return (index.z * chunkSize.x * chunkSize.y) + (index.y * chunkSize.x) + index.x;
     }
 
-    public static Vector3Int IndexToIndex3D(int index, Vector3Int chunkSize)
+    public static Vector3Int CoordinateFromIndex(int index, Vector3Int chunkSize)
     {
         int z = index / (chunkSize.x * chunkSize.y);
         index -= z * chunkSize.x * chunkSize.y;
@@ -15,33 +15,7 @@ public static class VoxelHelper
         int x = index % chunkSize.x;
         return new Vector3Int(x,y,z);
     }
-
-
-    public static int GetState(float[] values, float isoLevel)
-    {
-        int state = 0;
-        if (values[0] > isoLevel) state |= 1;
-        if (values[1] > isoLevel) state |= 2;
-        if (values[2] > isoLevel) state |= 4;
-        if (values[3] > isoLevel) state |= 8;
-        if (values[4] > isoLevel) state |= 16;
-        if (values[5] > isoLevel) state |= 32;
-        if (values[6] > isoLevel) state |= 64;
-        if (values[7] > isoLevel) state |= 128;
-        return state;
-    }
-
-    public static Vector3 LerpPoint(float v1, float v2, Vector3 pos1, Vector3 pos2, float isoLevel)
-    {
-        float amount = (isoLevel - v1) / (v2 - v1);
-        return Vector3.Lerp(pos1, pos2, amount);
-    }
-
-    public static Vector3 MidPoint(Vector3 pos1, Vector3 pos2)
-    {
-        return pos1 + pos2 / 2;
-    }
-
+    
     public static Vector2[] GetUVs(Vector3 a, Vector3 b, Vector3 c)
     {
         Vector3 s1 = b - a;
@@ -74,5 +48,7 @@ public static class VoxelHelper
 
         return uvs;
     }
+
+    
 
 }

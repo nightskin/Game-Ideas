@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class FlyCamera : MonoBehaviour
 {
@@ -8,11 +9,12 @@ public class FlyCamera : MonoBehaviour
     public Camera camera;
 
 
-    float rotx = 0;
-    float roty = 0;
+    float rotx;
+    float roty;
+
     void Start()
     {
-        
+        rotx = roty = 0;
     }
 
     void FreeLook()
@@ -41,5 +43,30 @@ public class FlyCamera : MonoBehaviour
     {
         FreeLook();
         Movement();
+
+        if(Gamepad.current.rightTrigger.wasPressedThisFrame || Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            if(Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out RaycastHit hit, 16))
+            {
+                Chunk chunk = hit.transform.GetComponent<Chunk>();
+                if(chunk)
+                {
+                    chunk.RemoveBlock(hit);
+                }
+            }
+        }
+        else if(Gamepad.current.leftTrigger.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            if(Physics.Raycast(Camera.main.transform.position, Camera.main.transform.forward, out RaycastHit hit, 16))
+            {
+                Chunk chunk = hit.transform.GetComponent<Chunk>();
+                if(chunk)
+                {
+                    //chunk.AddBlock(hit);
+                }
+            }
+        }
+
+
     }
 }

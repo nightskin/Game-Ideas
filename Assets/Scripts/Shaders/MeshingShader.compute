@@ -1,5 +1,5 @@
 
-#pragma kernel Main
+#pragma kernel March
 #include "MarchingTable.hlsl"
 
 RWStructuredBuffer<float> weights;
@@ -32,7 +32,7 @@ float3 midPoint(float3 edgeVertex1, float3 edgeVertex2)
 
 
 [numthreads(8,8,8)]
-void Main (uint3 id : SV_DispatchThreadID)
+void March (uint3 id : SV_DispatchThreadID)
 {
     if(style == 0)
     {
