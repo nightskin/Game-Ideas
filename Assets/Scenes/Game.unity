@@ -1546,10 +1546,10 @@ MonoBehaviour:
   chunkPrefab: {fileID: 8437533224755788887, guid: 3a10429160f7e5a449bd8c8e7c107844, type: 3}
   player: {fileID: 1139031640}
   drawDistanceInChunks: 20
-  settings:
-    seed: poop
-    noiseType: 0
-    fractalType: 1
+  worldSettings:
+    seed: 
+    noiseType: 2
+    fractalType: 2
     chunkSize:
       x: 16
       y: 256
@@ -1561,10 +1561,10 @@ MonoBehaviour:
     amplitude: 50
     noiseScale:
       x: 1
-      y: 1
+      y: 5
       z: 1
   meshSettings:
-    isoLevel: 0.1
+    isoLevel: 0.5
     artStyle: 2
     insideOut: 0
 --- !u!4 &822345384
@@ -4196,6 +4196,10 @@ PrefabInstance:
     - target: {fileID: 3033435599815588589, guid: 1aa15d5be627ba64da7d7471f3ed7ba5, type: 3}
       propertyPath: m_Name
       value: FlyPlayer
+      objectReference: {fileID: 0}
+    - target: {fileID: 4187588242229680045, guid: 1aa15d5be627ba64da7d7471f3ed7ba5, type: 3}
+      propertyPath: m_Height
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4877573419966928415, guid: 1aa15d5be627ba64da7d7471f3ed7ba5, type: 3}
       propertyPath: m_LocalPosition.x

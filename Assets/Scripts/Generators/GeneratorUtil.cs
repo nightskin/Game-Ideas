@@ -18,11 +18,11 @@ public class WorldSettings
     public string seed = string.Empty;
     public NoiseType noiseType = NoiseType.NOISE_OPENSIMPLEX2;
     public FractalType fractalType = FractalType.FBM;
-    public int3 chunkSize = new int3(32,32,32);
-    [Range(0,1)] public float groundPercent = 0;
+    public int3 chunkSize = new int3(16,256,16);
+    [Range(0,1)] public float groundPercent = 0.5f;
     public float maxHeight = 256;
     public int octaves = 5;
-    public float frequency = .001f;
+    public float frequency = 0.01f;
     public float amplitude = 50;
     public float3 noiseScale = 1;
 }
@@ -34,6 +34,7 @@ public class MeshSettings
     public ArtStyle artStyle;
     public bool insideOut = false;
 }
+
 
 public struct MeshData
 {
@@ -48,10 +49,14 @@ public struct MeshData
     public Vector2[] uvs; 
 }
 
-[System.Serializable]
+
 public struct ChunkData
 {
     public float[] weights;
-    public bool empty;
-}
 
+    public  ChunkData(int length)
+    {
+        weights = new float[length];
+    }
+
+}

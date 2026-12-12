@@ -51,7 +51,7 @@ public class FlyCamera : MonoBehaviour
                 Chunk chunk = hit.transform.GetComponent<Chunk>();
                 if(chunk)
                 {
-                    chunk.RemoveBlock(hit);
+                    
                 }
             }
         }
@@ -62,7 +62,7 @@ public class FlyCamera : MonoBehaviour
                 Chunk chunk = hit.transform.GetComponent<Chunk>();
                 if(chunk)
                 {
-                    //chunk.AddBlock(hit);
+                    
                 }
             }
         }

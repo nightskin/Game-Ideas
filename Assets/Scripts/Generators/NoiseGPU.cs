@@ -1,6 +1,5 @@
 using UnityEngine;
 using Unity.Mathematics;
-using UnityEngine.AI;
 
 public enum ArtStyle
 {
@@ -35,7 +34,7 @@ public class NoiseGPU : MonoBehaviour
     const int threadsY = 8;
     const int threadsZ = 8;
 
-    public MeshData MakeMesh(ChunkData data, MeshSettings meshSettings, WorldSettings worldSettings)
+    public MeshData MakeTerrainMesh(ChunkData data, MeshSettings meshSettings, WorldSettings worldSettings)
     {
         int kernel = meshingShader.FindKernel("March");
         ComputeBuffer weightsBuffer = new ComputeBuffer(worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z, sizeof(float));
@@ -113,15 +112,10 @@ public class NoiseGPU : MonoBehaviour
         return mesh;
     }
 
-    public void EditWeights(Vector3 point, WorldSettings worldSettings, float radius = 2, bool add = false)
-    {
-        
-    }
-
     public ChunkData GetTerrainData(int3 index, WorldSettings worldSettings)
     {
         ComputeBuffer weightsBuffer = new ComputeBuffer(worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z, sizeof(float));
-        float[] weights = new float[worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z];
+
         terrainNoiseShader.SetBuffer(0, "weights", weightsBuffer);
         terrainNoiseShader.SetInt("fractalType",(int)worldSettings.fractalType);
         terrainNoiseShader.SetInt("noiseType",(int)worldSettings.noiseType);
@@ -140,11 +134,11 @@ public class NoiseGPU : MonoBehaviour
         terrainNoiseShader.SetFloats("chunkIndex", (float)index.x, (float)index.y, (float)index.z);
 
         terrainNoiseShader.Dispatch(0, worldSettings.chunkSize.x / threadsX, worldSettings.chunkSize.y / threadsY, worldSettings.chunkSize.z / threadsZ);
-        weightsBuffer.GetData(weights);
+        
+        ChunkData data = new ChunkData(worldSettings.chunkSize.x * worldSettings.chunkSize.y * worldSettings.chunkSize.z);
+        weightsBuffer.GetData(data.weights);
         weightsBuffer.Release();
 
-        ChunkData data = new ChunkData();
-        data.weights = weights;
 
 
         return data;
